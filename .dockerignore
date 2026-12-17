@@ -3,3 +3,7 @@
 .dockerignore
 Dockerfile
 README.md
+.agents
+.github
+AGENTS.md
+compose.yml
