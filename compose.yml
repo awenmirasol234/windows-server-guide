@@ -1,0 +1,5 @@
+services:
+  windows-server-guide:
+    build: .
+    ports:
+      - "7070:8080"
