@@ -193,11 +193,21 @@ function renderSidebar() {
     .join("");
 }
 
+function closeOtherSidebarModules(openDetails) {
+  for (const details of sidebar.querySelectorAll("details[open]")) {
+    if (details !== openDetails) {
+      details.open = false;
+    }
+  }
+}
+
 function setActive(hash) {
   for (const link of sidebar.querySelectorAll("a")) {
     if (link.getAttribute("href") === hash) {
       link.setAttribute("aria-current", "page");
-      link.closest("details").open = true;
+      const details = link.closest("details");
+      details.open = true;
+      closeOtherSidebarModules(details);
     } else {
       link.removeAttribute("aria-current");
     }
@@ -391,4 +401,11 @@ function selfCheck() {
 }
 
 mount($("sidebar-content"), renderSidebar());
+for (const details of sidebar.querySelectorAll("details")) {
+  details.addEventListener("toggle", () => {
+    if (details.open) {
+      closeOtherSidebarModules(details);
+    }
+  });
+}
 router();
