@@ -9,10 +9,7 @@ const main = $("main");
 const sidebar = $("sidebar");
 const searchInput = $("search-input");
 const menuButton = $("menu-button");
-
-function mount(target, html) {
-  target.innerHTML = html;
-}
+let searchTimer;
 
 const guideHref = (guide) => `#/guide/${esc(guide.id)}`;
 const moduleHref = (module) => `#/module/${esc(module.id)}`;
@@ -263,7 +260,7 @@ function resolve(hash) {
 
 function showPage() {
   const page = resolve(location.hash);
-  mount(main, page.html);
+  main.innerHTML = page.html;
   document.title = `${page.title} · ${SITE_TITLE}`;
   $("status").textContent = page.status || "";
   setActive(location.hash);
@@ -281,8 +278,6 @@ function router() {
 function focusHeading() {
   main.querySelector("h1").focus({ preventScroll: true });
 }
-
-let searchTimer;
 
 function runSearch() {
   clearTimeout(searchTimer);
@@ -416,7 +411,7 @@ function selfCheck() {
   };
 }
 
-mount($("sidebar-content"), renderSidebar());
+$("sidebar-content").innerHTML = renderSidebar();
 for (const details of sidebar.querySelectorAll("details")) {
   details.addEventListener("toggle", () => {
     if (details.open) {
