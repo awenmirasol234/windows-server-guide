@@ -265,7 +265,8 @@ pre code {
 }
 
 .version {
-  flex: none;
+  padding: 12px 12px 0;
+  border-top: 1px solid var(--border);
   white-space: nowrap;
 }
 
@@ -317,8 +318,10 @@ pre code {
   inset: 0 auto 0 0;
   z-index: 20;
   width: min(300px, 85vw);
+  display: flex;
+  flex-direction: column;
   padding: 12px;
-  overflow-y: auto;
+  overflow: hidden;
   border-right: 1px solid var(--border);
   background: var(--surface-3);
   visibility: hidden;
@@ -341,6 +344,12 @@ pre code {
   inset: 0;
   z-index: 15;
   background: rgb(0 0 0 / 0.6);
+}
+
+#sidebar-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .sidebar summary,
