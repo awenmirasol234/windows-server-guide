@@ -6,6 +6,56 @@ export const networkingModule =
     icon: "network",
     guides: [
       {
+        id: "ethernet-connected-no-internet",
+        title: "Ethernet connected but no internet",
+        summary: "The client has a wired connection but cannot reach the internet.",
+        tags: ["ethernet", "internet", "dns", "dhcp", "network"],
+        updated: "2026-12-17",
+        sections: [
+          {
+            type: "text",
+            title: "Symptoms",
+            body: "Windows reports that Ethernet is connected, but websites and online services do not work. A connected cable only proves that the client can communicate with the local network; it does not prove that DHCP, the gateway, DNS or the internet connection is working."
+          },
+          {
+            type: "steps",
+            title: "Find the cause",
+            items: [
+              "Check the client's IPv4 address, default gateway and DNS servers.```ipconfig /all```",
+              "Test the default gateway from the client, replacing the address with the gateway shown by `ipconfig`.```ping 192.168.1.1```",
+              "Test internet access without DNS.```ping 1.1.1.1```",
+              "Test DNS name resolution.```nslookup example.com```"
+            ]
+          },
+          {
+            type: "steps",
+            title: "Fix it",
+            items: [
+              "If the client has an address beginning with `169.254`, renew its DHCP lease and check the DHCP server, switch port and VLAN.```ipconfig /release``` then ```ipconfig /renew```",
+              "If the gateway does not respond, check the Ethernet cable, switch port, VLAN, client network profile and default gateway. Do not change DNS yet.",
+              "If the gateway responds but `ping 1.1.1.1` fails, check the router, firewall, NAT and upstream internet connection.",
+              "If `ping 1.1.1.1` works but `nslookup example.com` fails, configure the correct DNS server and clear the cache.```ipconfig /flushdns```",
+              "If DNS works but websites still fail, check the browser or system proxy and any firewall, content filter or captive portal."
+            ]
+          },
+          {
+            type: "callout",
+            variant: "warning",
+            body: "Do not change DNS as the first step. DNS cannot fix a missing IP address, an unreachable gateway or a broken internet uplink."
+          },
+          {
+            type: "callout",
+            variant: "note",
+            body: "Domain-joined clients should use the organization's DNS servers. Do not add public DNS such as `8.8.8.8` or `1.1.1.1` unless your network administrator requires it."
+          },
+          {
+            type: "callout",
+            variant: "solution",
+            body: "The connection path is working when the client has a valid address, can reach its gateway, can reach an external IP address and can resolve a hostname."
+          }
+        ]
+      },
+      {
         id: "dns-not-resolving",
         title: "DNS not resolving",
         summary: "A client can reach an IP address but not a hostname.",
