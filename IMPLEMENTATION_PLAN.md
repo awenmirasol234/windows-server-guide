@@ -8,26 +8,27 @@ Planning phase only. No app files created or modified. Target: `C:\Users\duane\D
 - No framework, build tool, dependencies, styles, pages, routing, or git history.
 - Greenfield. Nothing to reuse, nothing to preserve.
 - Host: local Ubuntu server over HTTP → static files, relative paths, ES modules fine.
+- Dev env is win32 (`C:\Users\duane\Dev\windows-server-guide`); README covers both shells.
 
 ## 2. Stack
 
-- Zero-build static site: HTML + CSS + vanilla ES modules.
-- No dependencies, no bundler, no package.json.
-- Hash routing (`#/guide/x`) — avoids server rewrite config on Ubuntu.
-- Must be served over HTTP (ES modules blocked on `file://`): `python3 -m http.server`.
+- Zero-build static site: HTML + CSS + vanilla ES modules. Pure JavaScript only: no TypeScript, no JSX, no transpile.
+- No dependencies, no bundler, no package.json, no Node runtime.
+- Hash routing (`#/guide/x`) — avoids server rewrite config.
+- Must be served over HTTP (ES modules blocked on `file://`): `python3 -m http.server` (Ubuntu) or `py -m http.server` (Windows).
 
 ## 3. Files
 
 ```
-index.html            shell: skip link, header (title, search, drawer btn), nav, main
+index.html            shell: skip link, header (title, search, drawer btn), nav, main, persistent live region
 css/styles.css        tokens, reset, layout, components, responsive, motion
 js/guides.js          content data: modules → guides → sections
-js/app.js             router, renderers, search, drawer, escaping
+js/app.js             router, renderers, search, drawer, escaping, self-check
 assets/img/           screenshots (empty at first; placeholders auto-render)
 README.md             how to add a guide, how to run locally
 ```
 
-Nothing else. `opencode.jsonc` untouched.
+Nothing else. `opencode.jsonc` untouched. No build output, no generated files.
 
 ## 4. Routes
 
@@ -38,6 +39,11 @@ Nothing else. `opencode.jsonc` untouched.
 | `#/guide/:id` | Guide article — meta, TOC, blocks, prev/next |
 | `#/search?q=` | Search results + count |
 | unknown | Not found + link home (never blank) |
+
+- Parse `location.hash` with `decodeURIComponent` wrapped in try/catch: malformed `%` falls back to raw string, never throws.
+- In-page TOC anchors (`href="#section-id"`) intercepted by delegated click handler: `preventDefault()` + `scrollIntoView()` + focus target. Never routed through hash router.
+- Search input uses `history.replaceState` to sync `#/search?q=` (no back-button spam). No history entry per keystroke.
+- Prev/next stays within module; hidden at module ends. Documented in README.
 
 ## 5. Content model
 
@@ -94,11 +100,13 @@ Plain functions in `js/app.js`, one responsibility each:
 | `setActive(hash)` | `aria-current`, sidebar open state |
 | `router()` | Parse `location.hash`, dispatch, scroll reset |
 | `buildSearchIndex()` | Flatten title/summary/tags/steps once at load |
+| `selfCheck()` | Plain-JS asserts, gated to `#/__test` (or `?selftest`), no UI surface |
 
 - Renderer contract: `(block) => string`. Data in, string out, no side effects.
 - New block type = add one entry to `blockRenderers`, nothing else changes.
 - One `hashchange` listener; one delegated click handler; one debounced search `input` handler.
 - One file until >400 lines. SRP is per function, not per file.
+- JSDoc comments only for non-obvious shapes. No TS, no flow, no type annotations.
 
 ## 7. Visual system
 
@@ -142,6 +150,7 @@ Rules:
 
 - Desktop ≥1024px: fixed sidebar (collapsible modules) + content `max-width: 72ch` + on-page TOC.
 - Mobile: sidebar becomes off-canvas drawer; menu button; `Esc` closes; focus moves in and returns.
+- Drawer focus trap: `inert` on rest of page while open (native, no trap code), Tab cycles inside drawer.
 - Cards: `grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))`.
 - Mobile-first, breakpoints ~640px and ~1024px.
 - `max-width: 100%` on images, `overflow-wrap: break-word`, no fixed widths → no horizontal overflow. Verify at 320px.
@@ -154,7 +163,9 @@ Rules:
 - Visible `:focus-visible` 2px ring, never `outline: none` without replacement.
 - `aria-current="page"` on active nav; `aria-expanded` + `aria-controls` on drawer and module toggles.
 - One `<h1>` per route, heading order preserved.
-- Labelled search input; `role="status"` live region for result count.
+- Route change moves focus to `<main tabindex="-1">` or route `<h1 tabindex="-1">` so screen readers announce new page.
+- Labelled search input.
+- `role="status"` live region for result count is a persistent node in `index.html`; only its text content updates, node never re-created.
 - Contrast ≥ 4.5:1 body text.
 - `@media (prefers-reduced-motion: reduce)` disables all transitions/animations.
 
@@ -177,19 +188,21 @@ CSS only, no library:
 
 ## 12. Implementation sequence
 
-1. **Shell + tokens** — landmarks, CSS vars, base layout.
+1. **Shell + tokens** — landmarks, CSS vars, base layout, persistent live region in HTML.
 2. **Data** — `js/guides.js` with 3 modules and 3 real guides covering all 4 block types.
 3. **Renderers** — card, home, module, guide, block map, callout, image/placeholder.
-4. **Router + sidebar** — hash parse, active state, breadcrumb, scroll reset.
-5. **Search** — index build, 150ms debounce, results page, empty state, live count.
-6. **Drawer** — mobile nav, focus management.
+4. **Router + sidebar** — hash parse (safe decode), active state, breadcrumb, scroll reset, route focus, TOC anchor interception, prev/next within module.
+5. **Search** — index build, 150ms debounce, results page, empty state, live count, `replaceState` hash sync.
+6. **Drawer** — mobile nav, focus management, `inert` trap.
 7. **A11y + motion pass** — keyboard walkthrough, contrast, reduced-motion.
-8. **Self-check** — runnable asserts/checklist:
+8. **Self-check** — plain-JS `selfCheck()` asserts, loadable via `#/__test`:
    - every guide reachable from sidebar;
    - every block type renders;
    - `<` in content is escaped;
    - unknown route shows not found;
-   - 320px viewport has no horizontal overflow.
+   - malformed `%` query does not throw;
+   - duplicate guide/module ids fail assert.
+   - 320px overflow check stays a manual checklist item (needs real layout engine).
 
 Steps 1–4 = usable. 5–7 = complete. 8 = regression guard.
 
@@ -198,11 +211,12 @@ Steps 1–4 = usable. 5–7 = complete. 8 = regression guard.
 - **Single data file grows large** → fine to ~50–100 guides; split per module only when it actually hurts.
 - **Hash routing = no SEO / server-side deep links** → acceptable for internal tool.
 - **`innerHTML` with content strings** → mandatory `esc()` at one boundary; raw HTML/Markdown is a separate future decision.
-- **ES modules need HTTP** → document `python3 -m http.server` in README.
+- **ES modules need HTTP** → document `python3 -m http.server` and `py -m http.server` in README.
 - **Search index at load** → O(n) flatten once; irrelevant below thousands of guides.
 - **Duplicate ids** → ambiguous routes; assert uniqueness in self-check.
+- **TOC anchor vs hash router collision** → intercepted, see §4.
 - **Out of scope** → dark theme, analytics, offline/PWA, versioned content, multi-language.
 
 ## 14. Deliberately skipped
 
-Framework, build step, dark theme, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
+Framework, build step, TypeScript, dark theme, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
