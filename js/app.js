@@ -139,8 +139,8 @@ const allGuides = modules.flatMap((module) => module.guides.map((guide) => ({ gu
 
 function buildSearchIndex() {
   return allGuides.map(({ guide, module }) => {
-    const steps = guide.sections.flatMap((section) => section.items || []);
-    const text = [guide.title, guide.summary, ...guide.tags, ...steps].join(" ").toLowerCase();
+    const sectionText = guide.sections.flatMap((section) => [section.body, section.caption, ...(section.items || [])]);
+    const text = [guide.title, guide.summary, ...guide.tags, ...sectionText].filter(Boolean).join(" ").toLowerCase();
     return { guide, module, text };
   });
 }
@@ -351,6 +351,9 @@ document.addEventListener("click", (event) => {
   if (anchor) {
     event.preventDefault();
     const target = $(anchor.getAttribute("href").slice(1));
+    if (!target) {
+      return;
+    }
     target.scrollIntoView();
     target.focus({ preventScroll: true });
   }
@@ -375,10 +378,6 @@ main.addEventListener(
 matchMedia("(min-width: 1024px)").addEventListener("change", () => setDrawer(false));
 
 window.addEventListener("hashchange", () => {
-  router();
-  focusHeading();
-});
-window.addEventListener("popstate", () => {
   router();
   focusHeading();
 });

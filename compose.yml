@@ -2,5 +2,6 @@ services:
   windows-server-guide:
     image: ghcr.io/awenmirasol234/windows-server-guide:latest
     build: .
+    restart: unless-stopped
     ports:
       - "7070:8080"

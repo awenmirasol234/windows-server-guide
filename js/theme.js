@@ -1,6 +1,5 @@
 (() => {
   const root = document.documentElement;
-  const systemDark = matchMedia("(prefers-color-scheme: dark)");
   root.dataset.theme = "light";
 
   try {
@@ -11,10 +10,7 @@
   } catch {}
 
   function isDark() {
-    if (root.dataset.theme) {
-      return root.dataset.theme === "dark";
-    }
-    return systemDark.matches;
+    return root.dataset.theme === "dark";
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -33,7 +29,6 @@
       update();
     });
 
-    systemDark.addEventListener("change", update);
     update();
   });
 })();
