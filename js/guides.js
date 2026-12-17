@@ -216,6 +216,80 @@ export const modules = [
             body: "The issue is fixed when the correct service starts, stays running, and the application or Windows feature works normally."
           }
         ]
+      },
+      {
+        id: "client-cannot-connect-to-domain",
+        title: "Client cannot connect to the domain",
+        summary: "Fix DNS, network, and trust problems when a Windows client cannot connect to the domain.",
+        tags: ["domain", "active directory", "dns", "domain join", "ctug.local"],
+        updated: "2026-12-17",
+        sections: [
+          {
+            type: "text",
+            title: "What this guide covers",
+            body: "This guide uses `ctug.local` as an example domain. It assumes the Windows Server is a domain controller and provides DNS. Replace the example server IP with the real IP address of your Windows Server."
+          },
+          {
+            type: "steps",
+            title: "Check the Windows Server",
+            items: [
+              "On the Windows Server, open an elevated PowerShell window and run `ipconfig`.",
+              "Write down the server's IPv4 address, such as `192.168.1.10`. The server should use a fixed IP address so clients can always find it.",
+              "Confirm that Active Directory Domain Services and DNS Server are installed and running. The client must be able to use the domain controller's DNS."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Set the client's DNS server",
+            items: [
+              "On the client, open the network adapter's IPv4 settings.",
+              "Set the Preferred DNS server to the Windows Server's IP address, such as `192.168.1.10`.",
+              "Do not use a public DNS server as the client's primary DNS. Domain computers need to use the domain controller's DNS to find `ctug.local`.",
+              "Open an elevated PowerShell window on the client and refresh its network settings.```ipconfig /flushdns\nipconfig /renew```"
+            ]
+          },
+          {
+            type: "steps",
+            title: "Test the connection",
+            items: [
+              "Test the server's network address. Replace the example IP with your server's IP.```ping 192.168.1.10```",
+              "Test whether the client can find the domain.```nslookup ctug.local```",
+              "Find a domain controller for the domain.```nltest /dsgetdc:ctug.local```",
+              "If the IP ping works but `nslookup` or `nltest` fails, fix DNS before trying to join the domain."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Join the client to the domain",
+            items: [
+              "On the client, open Settings, select System, and select About.",
+              "Select Advanced system settings, open the Computer Name tab, and select Change.",
+              "Select Domain and enter `ctug.local`.",
+              "Enter domain administrator or delegated credentials when prompted.",
+              "Restart the client, then sign in with a domain account such as `CTUG\\jsmith` or `jsmith@ctug.local`."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Repair a client that was already joined",
+            items: [
+              "Check that the client's date, time, and time zone match the domain. A large time difference can prevent authentication.",
+              "Sign in with an administrator account, open elevated PowerShell, and test the computer's secure channel.```Test-ComputerSecureChannel -Verbose```",
+              "If the test reports a problem, repair the secure channel.```Test-ComputerSecureChannel -Repair```",
+              "If repair fails, sign in with a local administrator account, join the client to a temporary workgroup, restart it, and join `ctug.local` again."
+            ]
+          },
+          {
+            type: "callout",
+            variant: "warning",
+            body: "Do not point a domain client directly to Google DNS or another public DNS server. The client may reach the internet but still fail to locate Active Directory."
+          },
+          {
+            type: "callout",
+            variant: "solution",
+            body: "The client is fixed when it can resolve `ctug.local`, `nltest /dsgetdc:ctug.local` finds a domain controller, and a domain user can sign in after the restart."
+          }
+        ]
       }
     ]
   },
