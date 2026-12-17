@@ -264,6 +264,11 @@ pre code {
   text-decoration: none;
 }
 
+.version {
+  flex: none;
+  white-space: nowrap;
+}
+
 .search {
   flex: 1 0 100%;
 }

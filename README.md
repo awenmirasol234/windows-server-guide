@@ -15,11 +15,14 @@ Open http://localhost:8080.
 ## Run with Docker
 
 ```
-docker build -t windows-server-guide .
-docker run --rm -p 7070:8080 windows-server-guide
+docker compose pull
+docker compose up -d
 ```
 
 Open http://localhost:7070.
+
+The compose file pulls the published image from GHCR. To build it locally instead, run
+`docker compose up -d --build`.
 
 By default, only the computer running the server can open the site. These environment variables change that:
 
