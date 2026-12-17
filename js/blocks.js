@@ -12,7 +12,7 @@ function formatText(value) {
         return "";
       }
       if (index % 2 === 1) {
-        return `<pre><code>${part.trim()}</code></pre>`;
+        return `<div class="command-block"><pre><code>${part.trim()}</code></pre><button class="copy-button" type="button">Copy</button></div>`;
       }
       return `<p>${part.trim().replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`;
     })

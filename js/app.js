@@ -296,6 +296,28 @@ function runSearch() {
   showPage();
 }
 
+async function copyCommand(button) {
+  const code = button.closest(".command-block").querySelector("code").textContent;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(code);
+    copied = true;
+  } catch {
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = code;
+      document.body.append(textarea);
+      textarea.select();
+      copied = document.execCommand("copy");
+      textarea.remove();
+    } catch {}
+  }
+  button.textContent = copied ? "Copied" : "Copy failed";
+  setTimeout(() => {
+    button.textContent = "Copy";
+  }, 1500);
+}
+
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(runSearch, SEARCH_DELAY_MS);
@@ -308,6 +330,11 @@ $("search-form").addEventListener("submit", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const copyButton = event.target.closest(".copy-button");
+  if (copyButton) {
+    copyCommand(copyButton);
+    return;
+  }
   if (event.target.closest("#menu-button")) {
     setDrawer(true);
     return;
@@ -368,6 +395,7 @@ function selfCheck() {
     "every block type is used": Object.keys(blockRenderers).every((type) => blocks.some((block) => block.type === type)),
     "every callout has a known variant": blocks.every((block) => block.type !== "callout" || Object.hasOwn(calloutLabels, block.variant)),
     "every image has alt text": blocks.every((block) => block.type !== "image" || Boolean(block.alt)),
+    "command blocks have copy buttons": renderText({ body: "```Get-Service```" }).includes('class="copy-button"'),
     "content is escaped": !renderText({ body: attack }).includes("<img") && !renderSearch(attack).html.includes("<img"),
     "unknown routes show not found": ["#/nope", "#/guide/nope", "#/module/nope", "#nope"].every((hash) => resolve(hash).title === "Page not found"),
     "malformed % does not throw": resolve("#/search?q=100%").query === "100%" && resolve("#/guide/%").title === "Page not found",
