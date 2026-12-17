@@ -21,14 +21,16 @@
 index.html            shell: skip link, header (title, search, drawer btn), nav, main, persistent live region
 css/styles.css        tokens, reset, layout, components, responsive, motion
 js/guides.js          content data: modules → guides → sections
-js/app.js             router, renderers, search, drawer, escaping, self-check
+js/blocks.js          escaping, text formatting, icons, block renderers
+js/theme.js           light/dark choice, applied before first paint
+js/app.js             router, page renderers, search, drawer, self-check
 server.js             dependency-free Node HTTP server for static files
 assets/fonts/         InterVariable.woff2
 assets/img/           screenshots (empty at first; placeholders auto-render)
 README.md             how to add a guide, how to run the Node server locally
 ```
 
-`server.js` serves the project root on `http://localhost:8080` by default. It must set common MIME types, reject path traversal outside the project root, return a clear 404 for missing assets, and support an optional `PORT` environment variable.
+`server.js` serves the project root on `http://localhost:8080` by default. It must set common MIME types, reject path traversal outside the project root, return a clear 404 for missing assets, and support optional `PORT` and `HOST` environment variables. Only `index.html`, `css/`, `js/` and `assets/` are public, so `.git` and project docs are never served.
 
 ## 4. Routes
 
@@ -74,6 +76,8 @@ export const modules = [
 ];
 ```
 
+- Any section may have an optional `title`, rendered as an `<h2>` and listed in the on-page TOC.
+- In text, single backticks mark inline code and triple backticks mark a command block.
 - 4 block types only: `text`, `steps`, `callout`, `image`.
 - Callout variants: `note | tip | warning | danger | solution`.
 - `image.src` missing → clean placeholder (inline SVG + CSS, no broken-image icon).
@@ -111,41 +115,42 @@ Plain functions in `js/app.js`, one responsibility each:
 
 ## 7. Visual system
 
-Dark-first **“Midnight Infrastructure”** theme inspired by an IT operations dashboard: near-black page background, deep navy surfaces, blue primary actions, and restrained status/category colors. There is one theme only; no light/dark toggle.
+**“Midnight Infrastructure”** theme inspired by an IT operations dashboard: near-black page background, deep navy surfaces, blue primary actions, and restrained status/category colors. A light mode uses the same roles. The site follows the computer's setting until the header button is used, and that choice is remembered in the browser. Each token holds both values through `light-dark(light, dark)`.
 
 ```css
 :root {
-  --bg: #05080f;
-  --surface: #0f1726;
-  --surface-2: #1e2a3f;
-  --surface-3: #0b1220;
-  --border: #334155;
-  --text: #f8fafc;
-  --text-muted: #9fb1cc;
+  color-scheme: light dark;
+  --bg: light-dark(#f8fafc, #05080f);
+  --surface: light-dark(#ffffff, #0f1726);
+  --surface-2: light-dark(#e2e8f0, #1e2a3f);
+  --surface-3: light-dark(#f1f5f9, #0b1220);
+  --border: light-dark(#cbd5e1, #334155);
+  --text: light-dark(#0f172a, #f8fafc);
+  --text-muted: light-dark(#475569, #9fb1cc);
   --accent: #2563eb;
-  --accent-hover: #3b82f6;
-  --focus: #60a5fa;
-  --success: #00c76a;
-  --info: #60a5fa;
-  --storage: #2dd4bf;
-  --networking: #a78bfa;
-  --troubleshooting: #facc15;
+  --accent-hover: light-dark(#1d4ed8, #3b82f6);
+  --focus: light-dark(#2563eb, #60a5fa);
+  --success: light-dark(#166534, #00c76a);
+  --info: light-dark(#1d4ed8, #60a5fa);
+  --storage: light-dark(#0f766e, #2dd4bf);
+  --networking: light-dark(#7c3aed, #a78bfa);
+  --troubleshooting: light-dark(#a16207, #facc15);
   --radius: 8px;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 ```
 
-Callouts use distinct dark surfaces, borders, icons, and text labels; color is never the only indicator:
+Callouts use distinct surfaces, borders, icons, and text labels; color is never the only indicator:
 
-| Variant | bg | border | text |
-|---|---|---|---|
-| note | `#0b1f3a` | `#2563eb` | `#bfdbfe` |
-| tip | `#052e24` | `#059669` | `#6ee7b7` |
-| warning | `#3b2605` | `#d97706` | `#fde68a` |
-| danger | `#3b1016` | `#dc2626` | `#fecaca` |
-| solution | `#052e16` | `#16a34a` | `#86efac` |
+| Variant | dark bg | dark text | border | light bg | light text |
+|---|---|---|---|---|---|
+| note | `#0b1f3a` | `#bfdbfe` | `#2563eb` | `#eff6ff` | `#1e3a8a` |
+| tip | `#052e24` | `#6ee7b7` | `#059669` | `#ecfdf5` | `#065f46` |
+| warning | `#3b2605` | `#fde68a` | `#d97706` | `#fffbeb` | `#78350f` |
+| danger | `#3b1016` | `#fecaca` | `#dc2626` | `#fef2f2` | `#7f1d1d` |
+| solution | `#052e16` | `#86efac` | `#16a34a` | `#f0fdf4` | `#14532d` |
 
-Code blocks: bg `#080d18`, text `#e2e8f0`; inline code bg `#1e293b`; command examples use `#00c76a`.
+Code (light / dark): block bg `#f1f5f9` / `#080d18`, command text `--success`; inline bg `#e2e8f0` / `#1e293b`, inline text `#1e293b` / `#e2e8f0`.
 
 Typography: **Inter** for headings and body text, self-hosted as a variable font (`assets/fonts/InterVariable.woff2`, SIL OFL) so it works without internet access. No CDN. Code uses the system monospace stack.
 
@@ -193,7 +198,8 @@ Rules:
 - Route change moves focus to `<main tabindex="-1">` or route `<h1 tabindex="-1">` so screen readers announce new page.
 - Labelled search input.
 - `role="status"` live region for result count is a persistent node in `index.html`; only its text content updates, node never re-created.
-- Contrast ≥ 4.5:1 for body text and ≥ 3:1 for large text and UI boundaries against dark surfaces.
+- Contrast ≥ 4.5:1 for body text and ≥ 3:1 for large text and UI boundaries, in both themes.
+- Theme button is labelled "Dark mode" and exposes its state with `aria-pressed`.
 - `@media (prefers-reduced-motion: reduce)` disables all transitions/animations.
 
 ## 10. Motion
@@ -208,7 +214,7 @@ CSS only, no library:
 ## 11. Principles
 
 - **DRY**: one escape helper, one card renderer, one callout renderer, one router, CSS tokens only.
-- **YAGNI**: no framework, build step, router lib, state store, Markdown parser, theme toggle, i18n, PWA, analytics, auth.
+- **YAGNI**: no framework, build step, router lib, state store, Markdown parser, i18n, PWA, analytics, auth.
 - **KISS**: hash routing, template strings, event delegation, plain functions, no classes.
 - **SOLID**: data-only content file; renderers `(block) => string`; block registry open for extension; narrow block shapes; data passed in, DOM isolated in `mount`.
 - Guardrail: no abstraction used fewer than 2 times today; no dedupe of coincidental 3-liners that will diverge.
@@ -243,8 +249,8 @@ Steps 1–4 = usable. 5–7 = complete. 8 = regression guard.
 - **Search index at load** → O(n) flatten once; irrelevant below thousands of guides.
 - **Duplicate ids** → ambiguous routes; assert uniqueness in self-check.
 - **TOC anchor vs hash router collision** → intercepted, see §4.
-- **Out of scope** → light-theme toggle, analytics, offline/PWA, versioned content, multi-language.
+- **Out of scope** → analytics, offline/PWA, versioned content, multi-language.
 
 ## 14. Deliberately skipped
 
-Framework, build step, TypeScript, light-theme toggle, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
+Framework, build step, TypeScript, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
