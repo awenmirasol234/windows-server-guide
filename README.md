@@ -1,12 +1,14 @@
 # Windows Server Guide
 
-A searchable set of step-by-step fixes for Windows Server, storage and network problems. Plain HTML, CSS and JavaScript: nothing to install or build, and no internet access needed.
+Searchable step-by-step fixes for Windows Server, storage and network problems.
 
-## Run it
+The site is plain HTML, CSS and JavaScript. You do not need to build anything, and it works without internet access.
 
-You need a current version of Node.js.
+## Run with Node.js
 
-```
+You need a current version of Node.js. The Docker image uses Node 22.
+
+```bash
 node server.js
 ```
 
@@ -14,17 +16,28 @@ Open http://localhost:8080.
 
 ## Run with Docker
 
-```
+### Use the published image
+
+```bash
 docker compose pull
 docker compose up -d
 ```
 
 Open http://localhost:7070.
 
-The compose file pulls the published image from GHCR. To build it locally instead, run
-`docker compose up -d --build`.
+The image is published on GHCR.
 
-By default, only the computer running the server can open the site. These environment variables change that:
+### Build locally instead
+
+```bash
+docker compose up -d --build
+```
+
+Open http://localhost:7070.
+
+## Configuration
+
+These environment variables apply when you run `node server.js` directly.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -43,15 +56,21 @@ Ubuntu:
 HOST=0.0.0.0 PORT=3000 node server.js
 ```
 
-There is no sign-in, so only open it to a network you trust. Only `index.html`, `css/`, `js/` and `assets/` are served.
+With Docker Compose, the container listens on port `8080` and `compose.yml` publishes it on host port `7070`.
+
+## Security
+
+There is no sign-in. Only open the site on a network you trust.
+
+The server serves only `index.html`, `css/`, `js/` and `assets/`.
 
 ## Light and dark mode
 
-The site starts in light mode. The half-circle button in the header switches it, and the choice is remembered in that browser.
+The site starts in light mode. The half-circle button in the header switches the theme. The choice is saved in that browser.
 
 ## Add a guide
 
-All content is in `js/guides.js`. Add an object to a module's `guides` list, and it appears in the sidebar, module page and search.
+All content is in `js/guides.js`. Add a guide object to a module's `guides` list. It then appears in the sidebar, module page and search.
 
 ```js
 {
@@ -73,15 +92,17 @@ All content is in `js/guides.js`. Add an object to a module's `guides` list, and
 - Callout variants are `note`, `tip`, `warning`, `danger` and `solution`.
 - In `body` and `items`, put single backticks around inline code and triple backticks around a command block. HTML is shown as plain text.
 - In JavaScript strings, write a backslash as `\\`.
-- Images go in `assets/img/`. A missing image shows a placeholder.
+- Images go in `assets/img/`. `src` is optional on `image` sections. A missing or failed image shows a placeholder.
 - Previous and next links follow the order of guides within one module.
 
 To add a module, add an object to `modules` with `id`, `title`, `summary`, `icon` and `guides`. Icons are `server`, `storage`, `network` and `troubleshooting`.
 
 ## Check it
 
-After changing content, open http://localhost:8080/#/__test. It should report 0 failed. Also check new guides at a width of 320px for sideways scrolling.
+After changing content, open http://localhost:8080/#/__test. It should report 0 failed. The self-check covers guide IDs, block types, escaping, routes and search.
+
+Also check new guides at a width of 320px for sideways scrolling.
 
 ## Font
 
-Inter is included under the SIL Open Font License. See `assets/fonts/Inter-LICENSE.txt`.
+The site uses the Inter font, licensed under the SIL Open Font License.
