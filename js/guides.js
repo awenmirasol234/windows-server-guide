@@ -106,6 +106,116 @@ export const modules = [
             body: "The task is complete when the user is visible in the intended OU, can sign in to the domain, and has only the required group memberships."
           }
         ]
+      },
+      {
+        id: "windows-user-cannot-sign-in",
+        title: "User cannot sign in to Windows Server",
+        summary: "Find out why a domain user cannot sign in and restore access safely.",
+        tags: ["sign-in", "login", "user", "active directory", "password", "account lockout"],
+        updated: "2026-12-17",
+        sections: [
+          {
+            type: "text",
+            title: "What this guide covers",
+            body: "Use this guide when a domain user cannot sign in to Windows Server or another domain-connected computer. The cause is commonly a wrong sign-in format, an expired or locked account, a disabled account, or a problem reaching the domain controller."
+          },
+          {
+            type: "steps",
+            title: "Check the sign-in details",
+            items: [
+              "Confirm that the user is typing the correct account name. Try the domain format `CONTOSO\\jsmith` or the user principal name format `jsmith@contoso.local`.",
+              "Make sure the user is connecting to the correct domain and not trying to use a local account by mistake. A local account uses the format `SERVER01\\localuser`.",
+              "Check whether Caps Lock is on and whether the keyboard is using the expected language layout.",
+              "If the error says the password is wrong, do not keep guessing. Repeated attempts can lock the account."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Check the account in Active Directory",
+            items: [
+              "On a domain controller, open Server Manager, select Tools, and open Active Directory Users and Computers.",
+              "Find the user in the correct OU and open the user's properties.",
+              "On the Account tab, check whether the account is disabled, locked out, expired, or restricted to specific logon computers.",
+              "If the account is locked out, select Unlock account, then select Apply. If the password is expired or unknown, reset it and give the user a temporary password securely.",
+              "Ask the user to sign in again and change the temporary password if that option was selected."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Check the computer and domain connection",
+            items: [
+              "If the computer is off the company network, connect it to the company network or VPN before signing in with a domain account.",
+              "From an existing administrator session, check that the computer can find a domain controller. Replace the domain name with yours.```nltest /dsgetdc:contoso.local```",
+              "Check that the computer's date, time, and time zone are correct. A large time difference can prevent domain authentication.",
+              "If only this computer has the problem, restart it and test again. If many users cannot sign in, investigate the domain controller, DNS, and network before changing user accounts."
+            ]
+          },
+          {
+            type: "callout",
+            variant: "warning",
+            body: "Never ask a user to send you their password. Reset it through the approved administrator process and deliver the temporary password through a secure channel."
+          },
+          {
+            type: "callout",
+            variant: "solution",
+            body: "The problem is fixed when the user can sign in with the correct domain account, the account is enabled and unlocked, and the computer can reach a domain controller."
+          }
+        ]
+      },
+      {
+        id: "windows-service-stopped",
+        title: "A Windows service is stopped",
+        summary: "Find why a Windows service stopped and start it without changing unrelated services.",
+        tags: ["service", "services", "startup", "windows", "troubleshooting"],
+        updated: "2026-12-17",
+        sections: [
+          {
+            type: "text",
+            title: "Before you start",
+            body: "A service is a background program that provides a Windows or application feature. Use the exact service name when troubleshooting. Do not change services just because they are stopped: some services are designed to run only when needed."
+          },
+          {
+            type: "steps",
+            title: "Check the service",
+            items: [
+              "Open Start, search for Services, and open the Services app as an administrator.",
+              "Find the service named in the error message. Read the Status and Startup Type columns.",
+              "Open the service properties and note the Service name, Startup type, Log On account, and Dependencies tabs.",
+              "From an elevated PowerShell window, check the service's current status. Replace `Spooler` with the actual service name.```Get-Service -Name Spooler```"
+            ]
+          },
+          {
+            type: "steps",
+            title: "Start or restart it",
+            items: [
+              "If the service is stopped and should be running, right-click it and select Start.",
+              "If the service is running but the application is still failing, save the user's work first, then right-click the service and select Restart.",
+              "If the service stops immediately, open its properties and check the Dependencies tab. Start the required dependency services first.",
+              "If the service should start after every reboot, set Startup type to Automatic or Automatic (Delayed Start) only when the application documentation requires it.",
+              "If you prefer PowerShell, start the service with its exact service name.```Start-Service -Name Spooler```"
+            ]
+          },
+          {
+            type: "steps",
+            title: "Find the reason it stopped",
+            items: [
+              "Open Event Viewer, expand Windows Logs, and select System.",
+              "Look for Service Control Manager errors at the time the service stopped. Record the event ID and the full error message.",
+              "Check the application log and the service's installation or configuration files for a more specific error.",
+              "If the service fails after a configuration or software change, undo only that known change or use the application's documented repair procedure."
+            ]
+          },
+          {
+            type: "callout",
+            variant: "danger",
+            body: "Do not set every service to Automatic or restart critical services repeatedly. Incorrect service changes can prevent Windows or applications from starting."
+          },
+          {
+            type: "callout",
+            variant: "solution",
+            body: "The issue is fixed when the correct service starts, stays running, and the application or Windows feature works normally."
+          }
+        ]
       }
     ]
   },
