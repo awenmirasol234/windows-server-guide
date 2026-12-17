@@ -1,6 +1,3 @@
-// Content only. See README.md for how to add a guide.
-// In body/items text: `inline code`, and ``` on both sides for a command block.
-
 export const modules = [
   {
     id: "windows-server",

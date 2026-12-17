@@ -6,7 +6,6 @@ const ROOT = __dirname;
 const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || "localhost";
 
-// Only these are public; .git, docs and server.js itself stay private.
 const PUBLIC = new Set(["index.html", "css", "js", "assets"]);
 
 const MIME = {
@@ -44,7 +43,6 @@ http
     }
     try {
       const urlPath = decodeURIComponent(req.url.split("?")[0]);
-      // Resolve first, then check, so "../" and "..\" cannot escape.
       const file = path.resolve(ROOT, "." + urlPath);
       let relative = path.relative(ROOT, file);
       if (relative === "") {

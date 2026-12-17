@@ -1,5 +1,3 @@
-/* ---------- Tokens ---------- */
-
 @font-face {
   font-family: "Inter";
   src: url("../assets/fonts/InterVariable.woff2") format("woff2");
@@ -8,20 +6,20 @@
 }
 
 :root {
-  color-scheme: light dark; /* every light-dark() token follows this */
+  color-scheme: light dark;
   --bg: light-dark(#f8fafc, #05080f);
   --surface: light-dark(#ffffff, #0f1726);
   --surface-2: light-dark(#e2e8f0, #1e2a3f);
   --surface-3: light-dark(#f1f5f9, #0b1220);
   --border: light-dark(#cbd5e1, #334155);
-  --border-strong: #64748b; /* form fields: 3:1 against surfaces */
+  --border-strong: #64748b;
   --text: light-dark(#0f172a, #f8fafc);
   --text-muted: light-dark(#475569, #9fb1cc);
   --accent: #2563eb;
   --accent-hover: light-dark(#1d4ed8, #3b82f6);
   --focus: light-dark(#2563eb, #60a5fa);
   --success: light-dark(#166534, #00c76a);
-  --info: light-dark(#1d4ed8, #60a5fa); /* link text: --accent is too dark for small text in dark mode */
+  --info: light-dark(#1d4ed8, #60a5fa);
   --storage: light-dark(#0f766e, #2dd4bf);
   --networking: light-dark(#7c3aed, #a78bfa);
   --troubleshooting: light-dark(#a16207, #facc15);
@@ -41,8 +39,6 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
-
-/* ---------- Base ---------- */
 
 *,
 *::before,
@@ -179,8 +175,6 @@ pre code {
   font-size: 0.875rem;
 }
 
-/* ---------- Header ---------- */
-
 .skip-link {
   position: fixed;
   top: 8px;
@@ -208,7 +202,7 @@ pre code {
 }
 
 .brand {
-  flex: 1 1 0; /* stay on one row with the buttons on phones */
+  flex: 1 1 0;
   color: var(--text);
   font-weight: 600;
   line-height: 1.2;
@@ -257,8 +251,6 @@ pre code {
 #theme-button {
   margin-left: auto;
 }
-
-/* ---------- Sidebar: drawer on small screens ---------- */
 
 .sidebar {
   position: fixed;
@@ -350,8 +342,6 @@ pre code {
   font-weight: 500;
 }
 
-/* ---------- Pages ---------- */
-
 main {
   min-width: 0;
   max-width: 1120px;
@@ -359,7 +349,7 @@ main {
 }
 
 main:focus {
-  outline: none; /* skip-link target; the next focused control shows the ring */
+  outline: none;
 }
 
 .lead {
@@ -433,8 +423,6 @@ main:focus {
   margin-top: auto;
   padding-top: 8px;
 }
-
-/* ---------- Guide ---------- */
 
 .guide {
   max-width: 72ch;
@@ -605,8 +593,6 @@ figcaption {
   text-align: right;
 }
 
-/* ---------- Larger screens ---------- */
-
 @media (min-width: 640px) {
   html {
     scroll-padding-top: calc(var(--header-height) + 24px);
@@ -684,8 +670,6 @@ figcaption {
     border: 0;
   }
 }
-
-/* ---------- Motion ---------- */
 
 @keyframes enter {
   from {

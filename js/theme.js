@@ -1,10 +1,8 @@
-// Blocking script in <head>, not a module, so a saved theme applies before first paint.
 (() => {
   const root = document.documentElement;
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
   root.dataset.theme = "light";
 
-  // Storage can be blocked; the button then works for this visit only.
   try {
     const saved = localStorage.getItem("theme");
     if (saved === "light" || saved === "dark") {

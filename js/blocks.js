@@ -1,12 +1,9 @@
-// Text formatting, icons and content block renderers. No DOM access.
-
 const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
 export function esc(value) {
   return String(value).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
-/** Escapes text, then turns `code` into <code> and ```blocks``` into <pre>. */
 function formatText(value) {
   return esc(value)
     .split("```")
@@ -39,8 +36,6 @@ const icons = {
 export function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.guide}</svg>`;
 }
-
-/* ---------- Blocks: (block) => string ---------- */
 
 export const calloutLabels = {
   note: "Note",

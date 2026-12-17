@@ -10,14 +10,9 @@ const sidebar = $("sidebar");
 const searchInput = $("search-input");
 const menuButton = $("menu-button");
 
-/* ---------- Helpers ---------- */
-
-/** The only function that writes HTML to the DOM. */
 function mount(target, html) {
   target.innerHTML = html;
 }
-
-/* ---------- Pages: data => { title, html } ---------- */
 
 const guideHref = (guide) => `#/guide/${esc(guide.id)}`;
 const moduleHref = (module) => `#/module/${esc(module.id)}`;
@@ -140,8 +135,6 @@ function renderNotFound() {
   };
 }
 
-/* ---------- Search ---------- */
-
 const allGuides = modules.flatMap((module) => module.guides.map((guide) => ({ guide, module })));
 
 function buildSearchIndex() {
@@ -175,8 +168,6 @@ function renderSearch(query) {
   }
   return { title: "Search", html: renderHeading("Search", status) + results, status };
 }
-
-/* ---------- Sidebar ---------- */
 
 function renderSidebar() {
   return modules
@@ -231,8 +222,6 @@ function setDrawer(open) {
   }
 }
 
-/* ---------- Router ---------- */
-
 function safeDecode(value) {
   try {
     return decodeURIComponent(value);
@@ -241,7 +230,6 @@ function safeDecode(value) {
   }
 }
 
-/** Pure: hash string in, page out. URLSearchParams tolerates malformed "%". */
 function resolve(hash) {
   const [path, ...query] = hash.replace(/^#/, "").split("?");
   const [root, page, id] = path.split("/").map(safeDecode);
@@ -294,14 +282,11 @@ function focusHeading() {
   main.querySelector("h1").focus({ preventScroll: true });
 }
 
-/* ---------- Events ---------- */
-
 let searchTimer;
 
 function runSearch() {
   clearTimeout(searchTimer);
   const hash = `#/search?q=${encodeURIComponent(searchInput.value)}`;
-  // One history entry when entering search, so Back returns to the previous page; none per keystroke.
   if (location.hash.startsWith("#/search")) {
     history.replaceState(null, "", hash);
   } else {
@@ -331,7 +316,6 @@ document.addEventListener("click", (event) => {
     setDrawer(false);
     return;
   }
-  // In-page anchors (skip link, table of contents) must not reach the hash router.
   const anchor = event.target.closest('a[href^="#"]:not([href^="#/"])');
   if (anchor) {
     event.preventDefault();
@@ -347,7 +331,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Image errors do not bubble, so listen in the capture phase.
 main.addEventListener(
   "error",
   (event) => {
@@ -364,8 +347,10 @@ window.addEventListener("hashchange", () => {
   router();
   focusHeading();
 });
-
-/* ---------- Self-check: open #/__test ---------- */
+window.addEventListener("popstate", () => {
+  router();
+  focusHeading();
+});
 
 function selfCheck() {
   const sidebarHtml = renderSidebar();

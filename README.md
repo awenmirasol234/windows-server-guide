@@ -35,7 +35,7 @@ There is no sign-in, so only open it to a network you trust. Only `index.html`, 
 
 ## Light and dark mode
 
-The site follows the computer's light or dark setting. The half-circle button in the header switches it, and the choice is remembered in that browser. Clear the site's data to follow the computer again.
+The site starts in light mode. The half-circle button in the header switches it, and the choice is remembered in that browser.
 
 ## Add a guide
 
@@ -43,7 +43,7 @@ All content is in `js/guides.js`. Add an object to a module's `guides` list, and
 
 ```js
 {
-  id: "unique-id",              // used in the URL, must be unique
+  id: "unique-id",
   title: "DNS not resolving",
   summary: "One sentence about the problem.",
   tags: ["dns", "network"],
