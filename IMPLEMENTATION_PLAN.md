@@ -110,40 +110,48 @@ Plain functions in `js/app.js`, one responsibility each:
 
 ## 7. Visual system
 
-Light theme, slate + azure, one accent.
+Dark-first **“Midnight Infrastructure”** theme inspired by an IT operations dashboard: near-black page background, deep navy surfaces, blue primary actions, and restrained status/category colors. There is one theme only; no light/dark toggle.
 
 ```css
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --focus: #1d4ed8;
+  --bg: #05080f;
+  --surface: #0f1726;
+  --surface-2: #1e2a3f;
+  --surface-3: #0b1220;
+  --border: #334155;
+  --text: #f8fafc;
+  --text-muted: #9fb1cc;
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --focus: #60a5fa;
+  --success: #00c76a;
+  --info: #60a5fa;
+  --storage: #2dd4bf;
+  --networking: #a78bfa;
+  --troubleshooting: #facc15;
   --radius: 8px;
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 ```
 
-Callouts (bg / border / text, all ≥6.9:1):
+Callouts use distinct dark surfaces, borders, icons, and text labels; color is never the only indicator:
 
 | Variant | bg | border | text |
 |---|---|---|---|
-| note | `#eff6ff` | `#bfdbfe` | `#1e40af` |
-| tip | `#ecfdf5` | `#a7f3d0` | `#065f46` |
-| warning | `#fffbeb` | `#fde68a` | `#92400e` |
-| danger | `#fef2f2` | `#fecaca` | `#991b1b` |
-| solution | `#f0fdf4` | `#bbf7d0` | `#166534` |
+| note | `#0b1f3a` | `#2563eb` | `#bfdbfe` |
+| tip | `#052e24` | `#059669` | `#6ee7b7` |
+| warning | `#3b2605` | `#d97706` | `#fde68a` |
+| danger | `#3b1016` | `#dc2626` | `#fecaca` |
+| solution | `#052e16` | `#16a34a` | `#86efac` |
 
-Code blocks: bg `#0f172a`, text `#e2e8f0`; inline code bg `#f1f5f9`.
+Code blocks: bg `#080d18`, text `#e2e8f0`; inline code bg `#1e293b`; command examples use `#00c76a`.
 
 Rules:
-- Accent only for links, primary buttons, active nav, focus ring. No large accent fills.
-- Every callout has icon + text label. Never color alone.
-- Avoid `#0078d4` for small text (~4.0:1, fails AA).
+- Blue accent is reserved for links, primary buttons, active navigation, and focus rings. Avoid large saturated fills.
+- Green is reserved for online/status and solution states.
+- Category icon accents: Windows Server blue, NAS & Storage cyan, Networking violet, Troubleshooting amber.
+- Every callout has an icon + text label. Never color alone.
+- Avoid low-contrast bright blue for small text; verify all text combinations against WCAG AA.
 - No gradients, glassmorphism, decorative color.
 
 ## 8. Layout & responsiveness
@@ -166,7 +174,7 @@ Rules:
 - Route change moves focus to `<main tabindex="-1">` or route `<h1 tabindex="-1">` so screen readers announce new page.
 - Labelled search input.
 - `role="status"` live region for result count is a persistent node in `index.html`; only its text content updates, node never re-created.
-- Contrast ≥ 4.5:1 body text.
+- Contrast ≥ 4.5:1 for body text and ≥ 3:1 for large text and UI boundaries against dark surfaces.
 - `@media (prefers-reduced-motion: reduce)` disables all transitions/animations.
 
 ## 10. Motion
@@ -181,7 +189,7 @@ CSS only, no library:
 ## 11. Principles
 
 - **DRY**: one escape helper, one card renderer, one callout renderer, one router, CSS tokens only.
-- **YAGNI**: no framework, build step, router lib, state store, Markdown parser, dark mode, i18n, PWA, analytics, auth.
+- **YAGNI**: no framework, build step, router lib, state store, Markdown parser, theme toggle, i18n, PWA, analytics, auth.
 - **KISS**: hash routing, template strings, event delegation, plain functions, no classes.
 - **SOLID**: data-only content file; renderers `(block) => string`; block registry open for extension; narrow block shapes; data passed in, DOM isolated in `mount`.
 - Guardrail: no abstraction used fewer than 2 times today; no dedupe of coincidental 3-liners that will diverge.
@@ -215,8 +223,8 @@ Steps 1–4 = usable. 5–7 = complete. 8 = regression guard.
 - **Search index at load** → O(n) flatten once; irrelevant below thousands of guides.
 - **Duplicate ids** → ambiguous routes; assert uniqueness in self-check.
 - **TOC anchor vs hash router collision** → intercepted, see §4.
-- **Out of scope** → dark theme, analytics, offline/PWA, versioned content, multi-language.
+- **Out of scope** → light-theme toggle, analytics, offline/PWA, versioned content, multi-language.
 
 ## 14. Deliberately skipped
 
-Framework, build step, TypeScript, dark theme, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
+Framework, build step, TypeScript, light-theme toggle, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
