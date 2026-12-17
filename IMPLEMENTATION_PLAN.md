@@ -1,0 +1,208 @@
+# Implementation Plan — Interactive Windows Server Guide
+
+Planning phase only. No app files created or modified. Target: `C:\Users\duane\Dev\windows-server-guide`.
+
+## 1. Existing codebase assessment
+
+- Repo holds only `opencode.jsonc` (OpenCode provider config, not app code).
+- No framework, build tool, dependencies, styles, pages, routing, or git history.
+- Greenfield. Nothing to reuse, nothing to preserve.
+- Host: local Ubuntu server over HTTP → static files, relative paths, ES modules fine.
+
+## 2. Stack
+
+- Zero-build static site: HTML + CSS + vanilla ES modules.
+- No dependencies, no bundler, no package.json.
+- Hash routing (`#/guide/x`) — avoids server rewrite config on Ubuntu.
+- Must be served over HTTP (ES modules blocked on `file://`): `python3 -m http.server`.
+
+## 3. Files
+
+```
+index.html            shell: skip link, header (title, search, drawer btn), nav, main
+css/styles.css        tokens, reset, layout, components, responsive, motion
+js/guides.js          content data: modules → guides → sections
+js/app.js             router, renderers, search, drawer, escaping
+assets/img/           screenshots (empty at first; placeholders auto-render)
+README.md             how to add a guide, how to run locally
+```
+
+Nothing else. `opencode.jsonc` untouched.
+
+## 4. Routes
+
+| Route | Page |
+|---|---|
+| `#/` | Home — module cards |
+| `#/module/:id` | Module overview — guide list |
+| `#/guide/:id` | Guide article — meta, TOC, blocks, prev/next |
+| `#/search?q=` | Search results + count |
+| unknown | Not found + link home (never blank) |
+
+## 5. Content model
+
+```js
+export const modules = [
+  {
+    id: "networking",
+    title: "Networking",
+    summary: "Connectivity, DNS, firewall issues.",
+    icon: "network",
+    guides: [
+      {
+        id: "dns-not-resolving",
+        title: "DNS not resolving",
+        summary: "Client can reach IP but not hostnames.",
+        tags: ["dns", "network", "windows"],
+        updated: "2026-12-01",
+        sections: [
+          { type: "text", body: "..." },
+          { type: "steps", items: ["Check ...", "Run ..."] },
+          { type: "callout", variant: "warning", body: "..." },
+          { type: "callout", variant: "solution", body: "..." },
+          { type: "image", src: "assets/img/dns.png", alt: "...", caption: "..." }
+        ]
+      }
+    ]
+  }
+];
+```
+
+- 4 block types only: `text`, `steps`, `callout`, `image`.
+- Callout variants: `note | tip | warning | danger | solution`.
+- `image.src` missing → clean placeholder (inline SVG + CSS, no broken-image icon).
+- Adding a guide or module = append object. No code change, no route registration.
+- Multi-module by default: home maps all modules, sidebar groups all modules, search flattens all.
+
+## 6. Component architecture
+
+Plain functions in `js/app.js`, one responsibility each:
+
+| Function | Responsibility |
+|---|---|
+| `esc(s)` | Escape all content strings before `innerHTML` |
+| `mount(html)` | Only place that writes to DOM |
+| `renderCard(item)` | Card markup — home, module list, search results |
+| `renderHome()` | Module cards grid |
+| `renderModule(m)` | Module header + guide list / empty state |
+| `renderGuide(g)` | Article: meta, TOC, blocks, prev/next |
+| `renderBlock(b)` | Dispatch via `blockRenderers` map |
+| `renderCallout(b)` | One callout, CSS modifier per variant |
+| `renderImage(b)` | Image or placeholder |
+| `renderSearch(q)` | Filter + results + count + empty state |
+| `renderSidebar()` | Module/guide nav, active state |
+| `setActive(hash)` | `aria-current`, sidebar open state |
+| `router()` | Parse `location.hash`, dispatch, scroll reset |
+| `buildSearchIndex()` | Flatten title/summary/tags/steps once at load |
+
+- Renderer contract: `(block) => string`. Data in, string out, no side effects.
+- New block type = add one entry to `blockRenderers`, nothing else changes.
+- One `hashchange` listener; one delegated click handler; one debounced search `input` handler.
+- One file until >400 lines. SRP is per function, not per file.
+
+## 7. Visual system
+
+Light theme, slate + azure, one accent.
+
+```css
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --focus: #1d4ed8;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+```
+
+Callouts (bg / border / text, all ≥6.9:1):
+
+| Variant | bg | border | text |
+|---|---|---|---|
+| note | `#eff6ff` | `#bfdbfe` | `#1e40af` |
+| tip | `#ecfdf5` | `#a7f3d0` | `#065f46` |
+| warning | `#fffbeb` | `#fde68a` | `#92400e` |
+| danger | `#fef2f2` | `#fecaca` | `#991b1b` |
+| solution | `#f0fdf4` | `#bbf7d0` | `#166534` |
+
+Code blocks: bg `#0f172a`, text `#e2e8f0`; inline code bg `#f1f5f9`.
+
+Rules:
+- Accent only for links, primary buttons, active nav, focus ring. No large accent fills.
+- Every callout has icon + text label. Never color alone.
+- Avoid `#0078d4` for small text (~4.0:1, fails AA).
+- No gradients, glassmorphism, decorative color.
+
+## 8. Layout & responsiveness
+
+- Desktop ≥1024px: fixed sidebar (collapsible modules) + content `max-width: 72ch` + on-page TOC.
+- Mobile: sidebar becomes off-canvas drawer; menu button; `Esc` closes; focus moves in and returns.
+- Cards: `grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))`.
+- Mobile-first, breakpoints ~640px and ~1024px.
+- `max-width: 100%` on images, `overflow-wrap: break-word`, no fixed widths → no horizontal overflow. Verify at 320px.
+- Empty states: no search results, module with no guides, guide with no image.
+
+## 9. Accessibility
+
+- Skip-to-content link first in DOM.
+- Landmarks: `<header>`, `<nav aria-label="Guides">`, `<main>`, `<aside>`, `<article>`, `<figure>/<figcaption>`.
+- Visible `:focus-visible` 2px ring, never `outline: none` without replacement.
+- `aria-current="page"` on active nav; `aria-expanded` + `aria-controls` on drawer and module toggles.
+- One `<h1>` per route, heading order preserved.
+- Labelled search input; `role="status"` live region for result count.
+- Contrast ≥ 4.5:1 body text.
+- `@media (prefers-reduced-motion: reduce)` disables all transitions/animations.
+
+## 10. Motion
+
+CSS only, no library:
+- Route change: 150ms fade/slide-up on main.
+- Card hover/focus: color + `translateY(-2px)`, 150ms.
+- Drawer: `transform` slide, 200ms.
+- Scroll to top on route change (`smooth`, `auto` under reduced motion).
+- No entrance animations, no parallax, no autoplay.
+
+## 11. Principles
+
+- **DRY**: one escape helper, one card renderer, one callout renderer, one router, CSS tokens only.
+- **YAGNI**: no framework, build step, router lib, state store, Markdown parser, dark mode, i18n, PWA, analytics, auth.
+- **KISS**: hash routing, template strings, event delegation, plain functions, no classes.
+- **SOLID**: data-only content file; renderers `(block) => string`; block registry open for extension; narrow block shapes; data passed in, DOM isolated in `mount`.
+- Guardrail: no abstraction used fewer than 2 times today; no dedupe of coincidental 3-liners that will diverge.
+
+## 12. Implementation sequence
+
+1. **Shell + tokens** — landmarks, CSS vars, base layout.
+2. **Data** — `js/guides.js` with 3 modules and 3 real guides covering all 4 block types.
+3. **Renderers** — card, home, module, guide, block map, callout, image/placeholder.
+4. **Router + sidebar** — hash parse, active state, breadcrumb, scroll reset.
+5. **Search** — index build, 150ms debounce, results page, empty state, live count.
+6. **Drawer** — mobile nav, focus management.
+7. **A11y + motion pass** — keyboard walkthrough, contrast, reduced-motion.
+8. **Self-check** — runnable asserts/checklist:
+   - every guide reachable from sidebar;
+   - every block type renders;
+   - `<` in content is escaped;
+   - unknown route shows not found;
+   - 320px viewport has no horizontal overflow.
+
+Steps 1–4 = usable. 5–7 = complete. 8 = regression guard.
+
+## 13. Risks & technical considerations
+
+- **Single data file grows large** → fine to ~50–100 guides; split per module only when it actually hurts.
+- **Hash routing = no SEO / server-side deep links** → acceptable for internal tool.
+- **`innerHTML` with content strings** → mandatory `esc()` at one boundary; raw HTML/Markdown is a separate future decision.
+- **ES modules need HTTP** → document `python3 -m http.server` in README.
+- **Search index at load** → O(n) flatten once; irrelevant below thousands of guides.
+- **Duplicate ids** → ambiguous routes; assert uniqueness in self-check.
+- **Out of scope** → dark theme, analytics, offline/PWA, versioned content, multi-language.
+
+## 14. Deliberately skipped
+
+Framework, build step, dark theme, Markdown pipeline, history routing, image optimization pipeline, component library. Add only when content volume, public SEO, or branding demands it.
