@@ -312,9 +312,13 @@ async function copyCommand(button) {
       textarea.remove();
     } catch {}
   }
-  button.textContent = copied ? "Copied" : "Copy failed";
+  button.innerHTML = icon(copied ? "solution" : "copy");
+  button.setAttribute("aria-label", copied ? "Copied" : "Copy failed");
+  button.title = copied ? "Copied" : "Copy failed";
   setTimeout(() => {
-    button.textContent = "Copy";
+    button.innerHTML = icon("copy");
+    button.setAttribute("aria-label", "Copy command");
+    button.title = "Copy command";
   }, 1500);
 }
 

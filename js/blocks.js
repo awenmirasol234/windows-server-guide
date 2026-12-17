@@ -12,7 +12,7 @@ function formatText(value) {
         return "";
       }
       if (index % 2 === 1) {
-        return `<div class="command-block"><pre><code>${part.trim()}</code></pre><button class="copy-button" type="button">Copy</button></div>`;
+        return `<div class="command-block"><pre><code>${part.trim()}</code></pre><button class="copy-button" type="button" aria-label="Copy command" title="Copy command">${icon("copy")}</button></div>`;
       }
       return `<p>${part.trim().replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`;
     })
@@ -30,7 +30,8 @@ const icons = {
   tip: '<path d="M9 18h6M10 21h4M8.5 15a6 6 0 1 1 7 0v0H8.5z"/>',
   warning: '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
   danger: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 9l6 6M15 9l-6 6"/>',
-  solution: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
+  solution: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>'
 };
 
 export function icon(name) {
