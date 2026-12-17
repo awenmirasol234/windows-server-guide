@@ -1,21 +1,18 @@
 # Implementation Plan — Interactive Windows Server Guide
 
-Planning phase only. No app files created or modified. Target: `C:\Users\duane\Dev\windows-server-guide`.
-
 ## 1. Existing codebase assessment
 
-- Repo holds only `opencode.jsonc` (OpenCode provider config, not app code).
 - No framework, build tool, dependencies, styles, pages, routing, or git history.
 - Greenfield. Nothing to reuse, nothing to preserve.
-- Host: local Ubuntu server over HTTP → static files, relative paths, ES modules fine.
-- Dev env is win32 (`C:\Users\duane\Dev\windows-server-guide`); README covers both shells.
+- Host: local Ubuntu or Windows server over HTTP using a small Node.js static server; relative paths and ES modules are fine.
 
 ## 2. Stack
 
 - Zero-build static site: HTML + CSS + vanilla ES modules. Pure JavaScript only: no TypeScript, no JSX, no transpile.
-- No dependencies, no bundler, no package.json, no Node runtime.
+- Node.js runtime with a dependency-free `server.js` using built-in `http`, `fs`, and `path` modules; no framework, package manager, dependencies, bundler, or package.json.
 - Hash routing (`#/guide/x`) — avoids server rewrite config.
-- Must be served over HTTP (ES modules blocked on `file://`): `python3 -m http.server` (Ubuntu) or `py -m http.server` (Windows).
+- Must be served over HTTP (ES modules are blocked on `file://`): `node server.js`.
+- The server only serves files; browser JavaScript handles rendering, hash routing, search, and interactions.
 
 ## 3. Files
 
@@ -24,11 +21,12 @@ index.html            shell: skip link, header (title, search, drawer btn), nav,
 css/styles.css        tokens, reset, layout, components, responsive, motion
 js/guides.js          content data: modules → guides → sections
 js/app.js             router, renderers, search, drawer, escaping, self-check
+server.js             dependency-free Node HTTP server for static files
 assets/img/           screenshots (empty at first; placeholders auto-render)
-README.md             how to add a guide, how to run locally
+README.md             how to add a guide, how to run the Node server locally
 ```
 
-Nothing else. `opencode.jsonc` untouched. No build output, no generated files.
+`server.js` serves the project root on `http://localhost:8080` by default. It must set common MIME types, reject path traversal outside the project root, return a clear 404 for missing assets, and support an optional `PORT` environment variable.
 
 ## 4. Routes
 
@@ -107,6 +105,7 @@ Plain functions in `js/app.js`, one responsibility each:
 - One `hashchange` listener; one delegated click handler; one debounced search `input` handler.
 - One file until >400 lines. SRP is per function, not per file.
 - JSDoc comments only for non-obvious shapes. No TS, no flow, no type annotations.
+- Control flow uses explicit `if`/`else` statements only; do not use ternary operators.
 
 ## 7. Visual system
 
@@ -152,6 +151,8 @@ Rules:
 - Category icon accents: Windows Server blue, NAS & Storage cyan, Networking violet, Troubleshooting amber.
 - Every callout has an icon + text label. Never color alone.
 - Avoid low-contrast bright blue for small text; verify all text combinations against WCAG AA.
+- Guide modules stay minimalist: one clear heading, short summary, compact metadata, and restrained controls without duplicate or decorative UI.
+- Use a consistent, breathable spacing rhythm: generous separation between sections, compact related metadata, and whitespace as the primary layout tool.
 - No gradients, glassmorphism, decorative color.
 
 ## 8. Layout & responsiveness
@@ -196,7 +197,7 @@ CSS only, no library:
 
 ## 12. Implementation sequence
 
-1. **Shell + tokens** — landmarks, CSS vars, base layout, persistent live region in HTML.
+1. **Server + shell + tokens** — dependency-free Node static server, landmarks, CSS vars, base layout, persistent live region in HTML.
 2. **Data** — `js/guides.js` with 3 modules and 3 real guides covering all 4 block types.
 3. **Renderers** — card, home, module, guide, block map, callout, image/placeholder.
 4. **Router + sidebar** — hash parse (safe decode), active state, breadcrumb, scroll reset, route focus, TOC anchor interception, prev/next within module.
@@ -219,7 +220,8 @@ Steps 1–4 = usable. 5–7 = complete. 8 = regression guard.
 - **Single data file grows large** → fine to ~50–100 guides; split per module only when it actually hurts.
 - **Hash routing = no SEO / server-side deep links** → acceptable for internal tool.
 - **`innerHTML` with content strings** → mandatory `esc()` at one boundary; raw HTML/Markdown is a separate future decision.
-- **ES modules need HTTP** → document `python3 -m http.server` and `py -m http.server` in README.
+- **ES modules need HTTP** → document `node server.js` and the optional `PORT` environment variable in README.
+- **Node availability** → require a current Node.js runtime; no server dependencies or installation step are needed.
 - **Search index at load** → O(n) flatten once; irrelevant below thousands of guides.
 - **Duplicate ids** → ambiguous routes; assert uniqueness in self-check.
 - **TOC anchor vs hash router collision** → intercepted, see §4.
