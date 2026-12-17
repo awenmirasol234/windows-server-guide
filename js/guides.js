@@ -46,6 +46,66 @@ export const modules = [
             body: "Run the port test again from the client. When it succeeds, Remote Desktop should reach the sign-in prompt."
           }
         ]
+      },
+      {
+        id: "create-active-directory-ou-user",
+        title: "Create an OU and a new domain user",
+        summary: "Create an Organizational Unit and place a new Active Directory user inside it.",
+        tags: ["active directory", "ad", "ou", "user", "account"],
+        updated: "2026-12-17",
+        sections: [
+          {
+            type: "text",
+            title: "Before you start",
+            body: "This guide creates a domain user in Active Directory. It does not create a local account that exists on only one server. You need a domain controller with Active Directory Users and Computers installed, plus permission to create OUs and users."
+          },
+          {
+            type: "steps",
+            title: "Create the OU",
+            items: [
+              "Sign in to the domain controller, or to a computer with the Active Directory administration tools installed.",
+              "Open Server Manager, select Tools, and open Active Directory Users and Computers.",
+              "In the left pane, expand your domain. Right-click the domain name, select New, and then select Organizational Unit.",
+              "Enter a clear name for the OU, such as `Sales` or `Workstations`. Leave \"Protect container from accidental deletion\" enabled, then select OK.",
+              "Select the new OU in the left pane. The user should be created here, not in the default Users container."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Create the user",
+            items: [
+              "Right-click the new OU, select New, and then select User.",
+              "Enter the user's first name, last name, and a logon name. Use the naming format your organization already follows, such as `jsmith`.",
+              "Select Next, enter a temporary password, and choose whether the user must change it at the next sign-in. Do not send passwords in an email or chat message.",
+              "Select Next, review the details, and select Finish.",
+              "Open the new user, select the Member Of tab, and add only the groups the user needs. Use groups instead of granting permissions directly to the user."
+            ]
+          },
+          {
+            type: "steps",
+            title: "Check the account",
+            items: [
+              "Confirm that the user appears inside the new OU and that the account is not disabled. A disabled account has a down-arrow on its icon.",
+              "Test the account from a domain-connected computer with the domain logon format, such as `CONTOSO\\jsmith`.",
+              "If the user was required to change the password, let them set a new private password at the first sign-in."
+            ]
+          },
+          {
+            type: "callout",
+            variant: "warning",
+            body: "Do not add a normal user to Domain Admins or other administrator groups just to make access work. Add the smallest group membership that gives the user what they need."
+          },
+          {
+            type: "callout",
+            variant: "note",
+            body: "An OU is a container for organizing users, computers, and groups. It can also be used later to apply Group Policy. Creating an OU by itself does not grant access to files or applications."
+          },
+          {
+            type: "callout",
+            variant: "solution",
+            body: "The task is complete when the user is visible in the intended OU, can sign in to the domain, and has only the required group memberships."
+          }
+        ]
       }
     ]
   },
