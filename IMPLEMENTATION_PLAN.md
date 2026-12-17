@@ -13,6 +13,7 @@
 - Hash routing (`#/guide/x`) — avoids server rewrite config.
 - Must be served over HTTP (ES modules are blocked on `file://`): `node server.js`.
 - The server only serves files; browser JavaScript handles rendering, hash routing, search, and interactions.
+- Self-hosted assets only: fonts, icons, images, CSS and JS are all served from this project. No CDNs, hotlinks or other external asset requests; the site must work without internet access.
 
 ## 3. Files
 
@@ -22,6 +23,7 @@ css/styles.css        tokens, reset, layout, components, responsive, motion
 js/guides.js          content data: modules → guides → sections
 js/app.js             router, renderers, search, drawer, escaping, self-check
 server.js             dependency-free Node HTTP server for static files
+assets/fonts/         InterVariable.woff2
 assets/img/           screenshots (empty at first; placeholders auto-render)
 README.md             how to add a guide, how to run the Node server locally
 ```
@@ -144,6 +146,22 @@ Callouts use distinct dark surfaces, borders, icons, and text labels; color is n
 | solution | `#052e16` | `#16a34a` | `#86efac` |
 
 Code blocks: bg `#080d18`, text `#e2e8f0`; inline code bg `#1e293b`; command examples use `#00c76a`.
+
+Typography: **Inter** for headings and body text, self-hosted as a variable font (`assets/fonts/InterVariable.woff2`, SIL OFL) so it works without internet access. No CDN. Code uses the system monospace stack.
+
+```css
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Inter", system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+```
 
 Rules:
 - Blue accent is reserved for links, primary buttons, active navigation, and focus rings. Avoid large saturated fills.
