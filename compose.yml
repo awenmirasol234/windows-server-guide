@@ -1,5 +1,6 @@
 services:
   windows-server-guide:
+    container_name: windows-server-guide
     image: ghcr.io/awenmirasol234/windows-server-guide:latest
     restart: unless-stopped
     ports:
