@@ -3,5 +3,14 @@ services:
     container_name: windows-server-guide
     image: ghcr.io/awenmirasol234/windows-server-guide:latest
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - /app/healthcheck.js
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     ports:
       - "7070:8080"
